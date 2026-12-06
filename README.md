@@ -216,7 +216,7 @@ Away from the keyboard I am drawn to surrealism, classical art, romanticism, dar
 <a href="https://github.com/s4ntrx"><img src="./assets/connect/github.svg" alt="GitHub"></a>
 <br>
 <a href="https://s4ntrx.github.io/Portifolio/"><img src="./assets/connect/portfolio.svg" alt="Portfolio"></a>
-<a href="https://twitter.com/BdMutant"><img src="./assets/connect/x.svg" alt="X"></a>
+<a href="https://twitter.com/_s4ntrx"><img src="./assets/connect/x.svg" alt="X"></a>
 </p>
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:E8203A,100:050505&height=100&section=footer" alt="" width="100%">
