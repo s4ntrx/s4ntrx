@@ -220,3 +220,5 @@ Away from the keyboard I am drawn to surrealism, classical art, romanticism, dar
 </p>
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:E8203A,100:050505&height=100&section=footer" alt="" width="100%">
+
+![Spotify recently played](https://spotify-recently-played.jeffreyca.workers.dev/svg?user=31g5xor2iamxxtxrhkrjfhkeenzi&theme=spotify&count=3&width=540&radius=26&time=0&unique=1&album=1)
