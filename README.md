@@ -1,5 +1,3 @@
-s4ntrx -->
-<!-- Assets are served from the s4ntrx/s4ntrx repository (main branch). -->
 
 <div align="center">
 
