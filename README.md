@@ -20,9 +20,4 @@
 <img src="https://komarev.com/ghpvc/?username=s4ntrx&label=PROFILE+VIEWS&color=404040&style=for-the-badge" alt="Profile views" height="32">
 
 <img src="assets/connect.svg" alt="Let’s connect: LinkedIn, Instagram, Email, GitHub, Portfolio, X, TryHackMe, Medium" width="100%">
-
-<sub><a href="https://www.linkedin.com/in/peter-kariuki-150546432">LinkedIn</a> · <a href="https://www.instagram.com/_s4ntrx/">Instagram</a> · <a href="mailto:sntxsec@proton.me">Email</a> · <a href="https://github.com/s4ntrx">GitHub</a> · <a href="https://s4ntrx.github.io/Portifolio/">Portfolio</a> · <a href="https://x.com/_s4ntrx">X</a> · <a href="https://tryhackme.com/p/peterkariukiwanj">TryHackMe</a> · <a href="https://s4ntrx.medium.com/">Medium</a></sub>
-
-<sub>Enjoying the guides and tools? <a href="https://paystack.shop/pay/bxg5kd2ghg">Support my work on Paystack</a>.</sub>
-
 </div>
