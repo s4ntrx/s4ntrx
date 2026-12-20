@@ -1,0 +1,50 @@
+{
+  "languages": [
+    {
+      "name": "Python",
+      "icon": "python",
+      "share": "23.5%"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "typescript",
+      "share": "19.9%"
+    },
+    {
+      "name": "Svelte",
+      "icon": "svelte",
+      "share": "19.5%"
+    },
+    {
+      "name": "CSS",
+      "icon": "css",
+      "share": "18.4%"
+    },
+    {
+      "name": "HTML",
+      "icon": "html5",
+      "share": "16.2%"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Wireshark",
+      "icon": "wireshark"
+    },
+    {
+      "name": "Nmap"
+    },
+    {
+      "name": "Burp Suite",
+      "icon": "burpsuite"
+    },
+    {
+      "name": "Metasploit",
+      "icon": "metasploit"
+    },
+    {
+      "name": "Kali Linux",
+      "icon": "kalilinux"
+    }
+  ]
+}
