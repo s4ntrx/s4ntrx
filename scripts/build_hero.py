@@ -1,10 +1,10 @@
 """Builds assets/hero.svg from GitHub profile data. Run: python scripts/build_hero.py [username]"""
 import io, json, math, os, sys, urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 from PIL import Image, ImageOps
 
 USER = sys.argv[1] if len(sys.argv) > 1 else "s4ntrx"
-GRID, PITCH, CELL, LEFT, TOP = 56, 3.5, 3, 28, 7
+GRID, PITCH, CELL, LEFT, TOP = 98, 4, 3.3, 464, 16
 SHADES = ["#0a0a0a", "#1c1c1c", "#333333", "#4d4d4d", "#6b6b6b", "#8f8f8f", "#bdbdbd", "#f5f5f5"]
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 NAME_UPM, NAME_WIDTH = 1000, 7162
@@ -20,14 +20,28 @@ def api(path):
         return json.load(r)
 
 
-def total_stars():
-    stars, page = 0, 1
+def repo_summary():
+    repos, page = [], 1
     while True:
-        repos = api(f"/users/{USER}/repos?per_page=100&type=owner&page={page}")
-        stars += sum(r["stargazers_count"] for r in repos if not r["fork"])
-        if len(repos) < 100:
-            return stars
+        chunk = api(f"/users/{USER}/repos?per_page=100&type=owner&page={page}")
+        repos += chunk
+        if len(chunk) < 100:
+            break
         page += 1
+    own = [r for r in repos if not r["fork"]]
+    pushes = [r["pushed_at"] for r in repos if r.get("pushed_at")]
+    return {"stars": sum(r["stargazers_count"] for r in own), "forks": sum(r["forks_count"] for r in own),
+            "last_push": max(pushes) if pushes else None}
+
+
+def total_stars():
+    return repo_summary()["stars"]
+
+
+def ago(iso):
+    t = datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    s = int((datetime.now(timezone.utc) - t).total_seconds())
+    return f"{max(s // 60, 1)} min ago" if s < 3600 else f"{s // 3600} h ago" if s < 86400 else f"{s // 86400} d ago"
 
 
 def avatar_image(u):
@@ -65,30 +79,41 @@ def star(cx, cy, r):
 
 def build():
     u = api(f"/users/{USER}")
-    stars = total_stars()
+    rs = repo_summary()
     joined = datetime.strptime(u["created_at"], "%Y-%m-%dT%H:%M:%SZ").strftime("%b %Y")
     rows = [("location", u.get("location")), ("joined", joined),
             ("x", "@" + u["twitter_username"] if u.get("twitter_username") else None),
             ("mail", u.get("blog") if u.get("blog") and "@" in u["blog"] else None)]
-    rows = [(k, v) for k, v in rows if v]
-    info = "".join(f'<text x="260" y="{146 + i * 16}" font-size="12" fill="#737373">{k}</text><text x="326" y="{146 + i * 16}" font-size="12" fill="#e5e5e5">{v}</text>' for i, (k, v) in enumerate(rows))
-    side = "".join(f'<text x="738" y="{150 + i * 18}" font-size="12" fill="#737373">{k}</text><text x="852" y="{150 + i * 18}" font-size="12" fill="#e5e5e5" text-anchor="end">{v:,}</text>' for i, (k, v) in enumerate([("repos", u["public_repos"]), ("followers", u["followers"]), ("following", u["following"])]))
+    info = "".join(f'<text x="28" y="{250 + i * 22}" font-size="12" fill="#737373">{k}</text><text x="110" y="{250 + i * 22}" font-size="14" fill="#e5e5e5">{v}</text>'
+                   for i, (k, v) in enumerate([r for r in rows if r[1]]))
+    tiles = [("repos", u["public_repos"]), ("forks received", rs["forks"]), ("followers", u["followers"]), ("following", u["following"])]
+    strip = ""
+    for i, (lab, val) in enumerate(tiles):
+        x = 28 + i * 206
+        if i:
+            strip += f'<line x1="{x - 12}" y1="440" x2="{x - 12}" y2="486" stroke="#262626"/>'
+        strip += f'<text x="{x}" y="450" font-size="11" fill="#737373">{lab}</text><text x="{x}" y="480" font-size="26" font-weight="700" fill="#fff">{val:,}</text>'
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    push = f"  |  last push {ago(rs['last_push'])}" if rs["last_push"] else ""
     k = 56 / NAME_UPM
-    tagline = u.get("bio") or ""
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 210" width="880" height="210" role="img" aria-label="{u.get("name") or USER}, {stars:,} total stars">
-<rect x=".5" y=".5" width="879" height="209" rx="8" fill="#000" stroke="#262626"/>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500" role="img" aria-label="{u.get("name") or USER}, {rs["stars"]:,} total stars">
+<rect x=".5" y=".5" width="879" height="499" rx="10" fill="#000" stroke="#262626"/>
 {portrait(u)}
 <g font-family="{MONO}">
-<text x="260" y="34" font-size="12" fill="#737373">~/{USER} $ whoami</text>
-<rect x="382" y="25" width="7" height="12" fill="#e5e5e5"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.5;.5;1" dur="1.1s" repeatCount="indefinite"/></rect>
-<g fill="#fff" transform="translate(258 100) scale({k:.5f} -{k:.5f})">{NAME_GLYPHS}</g>
-<text x="260" y="124" font-size="14" fill="#a3a3a3">{tagline}</text>
+<text x="28" y="44" font-size="13" fill="#737373">~/{USER} $ whoami</text>
+<rect x="168" y="33" width="8" height="14" fill="#e5e5e5"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.5;.5;1" dur="1.1s" repeatCount="indefinite"/></rect>
+<circle cx="32" cy="62" r="3.5" fill="#fff"><animate attributeName="opacity" values="1;.25;1" dur="2.4s" repeatCount="indefinite"/></circle>
+<text x="43" y="66" font-size="11" fill="#737373">synced {now} UTC{push}</text>
+<g fill="#fff" transform="translate(26 134) scale({k:.5f} -{k:.5f})">{NAME_GLYPHS}</g>
+<text x="28" y="170" font-size="16" fill="#d4d4d4">{u.get("bio") or ""}</text>
+<text x="28" y="194" font-size="12" fill="#737373">Cybersecurity and Mythology.</text>
+<text x="28" y="212" font-size="12" fill="#737373">Defend the gate. Study the myth.</text>
 {info}
-<line x1="700" y1="30" x2="700" y2="180" stroke="#262626"/>
-<polygon points="{star(844, 44, 8)}" fill="#fff"/>
-<text x="828" y="48" font-size="12" fill="#737373" text-anchor="end">total stars</text>
-<text x="852" y="102" font-size="46" font-weight="700" fill="#fff" text-anchor="end">{stars:,}</text>
-{side}
+<line x1="28" y1="346" x2="436" y2="346" stroke="#262626"/>
+<polygon points="{star(36, 363, 7)}" fill="#fff"/>
+<text x="50" y="367" font-size="12" fill="#737373">total stars</text>
+<text x="26" y="417" font-size="60" font-weight="700" fill="#fff">{rs["stars"]:,}</text>
+<line x1="28" y1="426" x2="852" y2="426" stroke="#262626"/>{strip}
 </g></svg>'''
 
 
